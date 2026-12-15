@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Text Renderer: live comparison with TextMeshPro</title>
+<meta name="description" content="Type Hindi, Odia or English and compare how TextMeshPro and Universal Text Renderer draw it in Unity.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M6 9h20M20 9v16M9 9c0 8 9 8 9 2' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #161b24; --soft: #566072; --line: #d5dae2; --page: #eef1f5; --sheet: #fff;
+    --blue: #0b5cad; --bad: #b3261e; --good: #1c6b38; --half: 210px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.55 system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Oriya", "Nirmala UI", sans-serif;
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 48px 24px 40px; }
+  h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .intro { margin: 0 0 28px; max-width: 62ch; color: var(--soft); }
+  label { font-weight: 600; }
+  textarea {
+    display: block; width: 100%; margin: 6px 0 10px; padding: 12px 14px; min-height: 84px; resize: vertical;
+    font: inherit; font-size: 1.3rem; color: inherit; background: var(--sheet);
+    border: 1px solid #8a94a5; border-radius: 8px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  .examples button {
+    min-height: 40px; padding: 6px 14px; font: inherit; color: var(--blue); cursor: pointer;
+    background: var(--sheet); border: 1px solid var(--line); border-radius: 20px;
+  }
+  .examples button:hover { border-color: var(--blue); }
+  .examples button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .size { display: flex; align-items: center; gap: 10px; }
+  .size input { width: 150px; accent-color: var(--blue); }
+  .size output { min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--soft); }
+  :focus-visible { outline: 3px solid #6aa9ea; outline-offset: 2px; }
+
+  .stage { position: relative; height: calc(var(--half) * 2); background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  #unity-canvas { display: block; width: 100%; height: 100%; }
+  .caption { position: absolute; left: 20px; right: 20px; margin: 0; font-size: 0.95rem; font-weight: 600; pointer-events: none; }
+  .caption.tmp { top: 12px; color: var(--bad); }
+  .caption.utr { top: calc(50% + 12px); color: var(--good); }
+  .stage::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); pointer-events: none; }
+  .cover { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--sheet); }
+  .cover[hidden] { display: none; }
+  .cover progress { width: min(280px, 70vw); accent-color: var(--blue); margin: 0 auto; }
+  .cover p { margin: 0; max-width: 46ch; }
+
+  .note { min-height: 3.2em; margin: 14px 0 0; max-width: 68ch; }
+  .warning { margin: 8px 0 0; max-width: 68ch; color: var(--bad); }
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--soft); }
+  footer p { margin: 0 0 6px; max-width: 75ch; }
+  @media (max-width: 600px) { main { padding: 28px 16px; } .size { width: 100%; } .size input { flex: 1; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Type in Hindi or Odia. Compare two Unity text systems.</h1>
+  <p class="intro">Both results below are drawn live by Unity in your browser, from the same text and the same fonts. TextMeshPro is Unity's standard text component. Universal Text Renderer (UTR) is the one I built.</p>
+
+  <label for="text">Your text</label>
+  <textarea id="text" maxlength="160" rows="2" spellcheck="false" autocomplete="off"></textarea>
+
+  <div class="controls">
+    <div class="examples" role="group" aria-label="Examples"></div>
+    <div class="size">
+      <label for="size">Size</label>
+      <input id="size" type="range" min="20" max="96" step="2">
+      <output id="size-value" for="size"></output>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="unity-canvas" tabindex="-1" role="img" aria-label="Your text drawn by TextMeshPro, above, and Universal Text Renderer, below"></canvas>
+    <p class="caption tmp">TextMeshPro</p>
+    <p class="caption utr">Universal Text Renderer</p>
+    <div class="cover" id="cover" role="status">
+      <p id="cover-text">Loading the Unity demo (about 11 MB)</p>
+      <progress id="progress" max="1" value="0" aria-label="Loading progress"></progress>
+    </div>
+  </div>
+
+  <p class="note" id="note" aria-live="polite"></p>
+  <p class="warning" id="warning" role="status" hidden>This demo only includes fonts for English, Hindi and Odia. Other characters may be missing or appear as boxes.</p>
+
+  <footer>
+    <p>Universal Text Renderer is designed and developed by Nitesh Kumar Kabi. It uses HarfBuzz for text shaping and draws text from signed distance fields.</p>
+    <p>Fonts: Roboto, Noto Sans Devanagari and Noto Sans Oriya, under the SIL Open Font License. What you type stays in your browser.</p>
+  </footer>
+</main>
+
+<script src="Build/WebGL.loader.js"></script>
+<script>
+  const examples = [
+    { name: "Hindi", text: "हिन्दी में लिखी शक्ति और शिक्षा",
+      note: "In Hindi, the short “i” sign is typed after its consonant but drawn before it. TextMeshPro leaves it in typing order." },
+    { name: "Hindi conjuncts", text: "क्षत्रिय विद्यार्थी",
+      note: "क and ष should join into the single shape क्ष. TextMeshPro draws them side by side." },
+    { name: "Odia", text: "ନମସ୍କାର, ମୁଁ ଓଡ଼ିଆ ଲେଖୁଛି",
+      note: "Odia consonants join below one another, and some vowel signs are drawn before the consonant they follow." },
+    { name: "Mixed", text: "Level 5 पूरा! शक्ति +10 ନମସ୍କାର!",
+      note: "English, Hindi and Odia in one label. UTR picks the font and shaping rules for each part." },
+    { name: "English", text: "Hello, Unity! 1234",
+      note: "English letters don't change shape or order, so both systems get this right." }
+  ];
+  const customNote = "Look for vowel signs on the wrong side, and for consonants that should join but stay apart.";
+  // Latin, Devanagari, Odia, punctuation and the rupee sign: what the bundled fonts cover.
+  const unsupported = /[^\u0000-ɏऀ-ॿ଀-୿ -⁯₹]/;
+
+  const $ = id => document.getElementById(id);
+  const text = $("text"), size = $("size"), canvas = $("unity-canvas");
+  let unity = null;
+
+  const send = (method, value) => { if (unity) unity.SendMessage("Demo", method, value); };
+
+  function update(note) {
+    $("note").textContent = text.value.trim() ? note : "";
+    $("warning").hidden = !unsupported.test(text.value);
+    document.querySelectorAll(".examples button").forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(text.value === examples[i].text)));
+    send("SetText", text.value);
+  }
+
+  function updateSize() {
+    $("size-value").textContent = size.value + " px";
+    send("SetFontSize", Number(size.value));
+  }
+
+  for (const example of examples) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = example.name;
+    button.onclick = () => { text.value = example.text; update(example.note); };
+    document.querySelector(".examples").append(button);
+  }
+
+  function fail() {
+    $("progress").hidden = true;
+    $("cover-text").textContent = "The demo couldn't start in this browser. Try reloading, or open it in a recent version of Chrome, Edge or Firefox on a computer.";
+  }
+
+  text.addEventListener("input", () => update(customNote));
+  size.addEventListener("input", updateSize);
+  size.value = innerWidth < 600 ? 32 : 52;
+  text.value = examples[0].text;
+  update(examples[0].note);
+  updateSize();
+
+  if (typeof createUnityInstance !== "function" || !document.createElement("canvas").getContext("webgl2")) {
+    fail();
+  } else {
+    createUnityInstance(canvas, {
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "HUTS System",
+      productVersion: "0.1"
+    }, value => { $("progress").value = value; }).then(instance => {
+      unity = instance;
+      const setRatio = () => send("SetPixelRatio", window.devicePixelRatio || 1);
+      setRatio();
+      addEventListener("resize", setRatio);
+      send("SetFontSize", Number(size.value));
+      send("SetText", text.value);
+      $("cover").hidden = true;
+    }).catch(error => { console.error(error); fail(); });
+  }
+</script>
+</body>
+</html>
