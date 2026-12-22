@@ -3,171 +3,187 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Universal Text Renderer: live comparison with TextMeshPro</title>
-<meta name="description" content="Type Hindi, Odia or English and compare how TextMeshPro and Universal Text Renderer draw it in Unity.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M6 9h20M20 9v16M9 9c0 8 9 8 9 2' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Universal Text Renderer: live examples</title>
+<meta name="description" content="14 live Unity scenes that show what Universal Text Renderer does with Hindi, Odia, Tamil, Arabic, English and other scripts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c5fd1'/%3E%3Cpath d='M6 9h20M20 9v16M9 9c0 8 9 8 9 2' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --ink: #161b24; --soft: #566072; --line: #d5dae2; --page: #eef1f5; --sheet: #fff;
-    --blue: #0b5cad; --bad: #b3261e; --good: #1c6b38; --half: 210px;
-  }
+  :root { --ink: #122039; --soft: #55617a; --line: #d6dbe4; --wash: #eef1f5; --blue: #1c5fd1; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--page); color: var(--ink);
-    font: 16px/1.55 system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Oriya", "Nirmala UI", sans-serif;
+    margin: 0; min-height: 100vh; background: #fff; color: var(--ink);
+    font: 16px/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0 28px;
+    padding: 24px 28px; align-content: start;
   }
-  main { max-width: 920px; margin: 0 auto; padding: 48px 24px 40px; }
-  h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-  .intro { margin: 0 0 28px; max-width: 62ch; color: var(--soft); }
-  label { font-weight: 600; }
-  textarea {
-    display: block; width: 100%; margin: 6px 0 10px; padding: 12px 14px; min-height: 84px; resize: vertical;
-    font: inherit; font-size: 1.3rem; color: inherit; background: var(--sheet);
-    border: 1px solid #8a94a5; border-radius: 8px;
-  }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
-  .examples button {
-    min-height: 40px; padding: 6px 14px; font: inherit; color: var(--blue); cursor: pointer;
-    background: var(--sheet); border: 1px solid var(--line); border-radius: 20px;
-  }
-  .examples button:hover { border-color: var(--blue); }
-  .examples button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .size { display: flex; align-items: center; gap: 10px; }
-  .size input { width: 150px; accent-color: var(--blue); }
-  .size output { min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--soft); }
-  :focus-visible { outline: 3px solid #6aa9ea; outline-offset: 2px; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-  .stage { position: relative; height: calc(var(--half) * 2); background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  #unity-canvas { display: block; width: 100%; height: 100%; }
-  .caption { position: absolute; left: 20px; right: 20px; margin: 0; font-size: 0.95rem; font-weight: 600; pointer-events: none; }
-  .caption.tmp { top: 12px; color: var(--bad); }
-  .caption.utr { top: calc(50% + 12px); color: var(--good); }
-  .stage::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); pointer-events: none; }
-  .cover { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--sheet); }
+  header { grid-column: 1 / -1; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--soft); max-width: 100ch; }
+
+  .scenes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .scenes a {
+    display: flex; gap: 10px; align-items: center; min-height: 38px; padding: 6px 12px;
+    border-radius: 8px; text-decoration: none;
+  }
+  .scenes a span { width: 1.4em; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .scenes a:hover { background: var(--wash); }
+  .scenes a[aria-current] { background: var(--blue); color: #fff; }
+  .scenes a[aria-current] span { color: inherit; }
+
+  main { width: 100%; max-width: max(520px, calc((100vh - 240px) * 16 / 9)); }
+  .stage { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  #unity-canvas { display: block; width: 100%; height: 100%; outline: none; }
+  .cover { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--wash); }
   .cover[hidden] { display: none; }
-  .cover progress { width: min(280px, 70vw); accent-color: var(--blue); margin: 0 auto; }
-  .cover p { margin: 0; max-width: 46ch; }
+  .cover p { margin: 0; max-width: 44ch; }
+  .cover progress { width: min(280px, 60vw); margin: 0 auto; accent-color: var(--blue); }
 
-  .note { min-height: 3.2em; margin: 14px 0 0; max-width: 68ch; }
-  .warning { margin: 8px 0 0; max-width: 68ch; color: var(--bad); }
-  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--soft); }
-  footer p { margin: 0 0 6px; max-width: 75ch; }
-  @media (max-width: 600px) { main { padding: 28px 16px; } .size { width: 100%; } .size input { flex: 1; } }
+  .move { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-top: 14px; }
+  .move a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 8px;
+    background: var(--blue); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap;
+  }
+  .move a:hover { background: #164da9; }
+  .move p { margin: 0; text-align: center; }
+  .move .name { font-weight: 600; }
+  .move .hint { color: var(--soft); }
+  .turn { display: none; margin: 12px 0 0; color: var(--soft); }
+
+  footer { grid-column: 1 / -1; margin-top: 22px; font-size: 0.875rem; color: var(--soft); }
+
+  @media (max-width: 1000px) {
+    body { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+    main { grid-row: 2; justify-self: center; }
+    .scenes { margin-top: 24px; }
+    .scenes ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .move { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .move a { justify-content: center; }
+    .move div { grid-column: 1 / -1; grid-row: 1; }
+  }
+  @media (max-width: 600px) and (orientation: portrait) { .turn { display: block; } }
+  /* A phone held sideways: the whole scene fits the screen, with room beside it to scroll the page. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    body { grid-template-columns: minmax(0, 1fr); padding: 8px 16px 16px; }
+    main { grid-row: 1; justify-self: center; max-width: min(calc((100vh - 16px) * 16 / 9), calc(100% - 96px)); }
+    header { margin: 20px 0 0; }
+    .scenes { margin-top: 16px; }
+    .scenes ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  }
 </style>
 </head>
 <body>
+<header>
+  <h1>Universal Text Renderer</h1>
+  <p>Text for Unity in Hindi, Odia, Tamil, Arabic, English and more. Unity draws every scene live in your browser.</p>
+</header>
+
+<nav class="scenes" aria-label="Scenes"><ol id="list"></ol></nav>
+
 <main>
-  <h1>Type in Hindi or Odia. Compare two Unity text systems.</h1>
-  <p class="intro">Both results below are drawn live by Unity in your browser, from the same text and the same fonts. TextMeshPro is Unity's standard text component. Universal Text Renderer (UTR) is the one I built.</p>
-
-  <label for="text">Your text</label>
-  <textarea id="text" maxlength="160" rows="2" spellcheck="false" autocomplete="off"></textarea>
-
-  <div class="controls">
-    <div class="examples" role="group" aria-label="Examples"></div>
-    <div class="size">
-      <label for="size">Size</label>
-      <input id="size" type="range" min="20" max="96" step="2">
-      <output id="size-value" for="size"></output>
-    </div>
-  </div>
-
   <div class="stage">
-    <canvas id="unity-canvas" tabindex="-1" role="img" aria-label="Your text drawn by TextMeshPro, above, and Universal Text Renderer, below"></canvas>
-    <p class="caption tmp">TextMeshPro</p>
-    <p class="caption utr">Universal Text Renderer</p>
+    <canvas id="unity-canvas" tabindex="-1" aria-label="The example scene"></canvas>
     <div class="cover" id="cover" role="status">
-      <p id="cover-text">Loading the Unity demo (about 11 MB)</p>
+      <p id="cover-text">Loading the scenes (about 14 MB)</p>
       <progress id="progress" max="1" value="0" aria-label="Loading progress"></progress>
     </div>
   </div>
-
-  <p class="note" id="note" aria-live="polite"></p>
-  <p class="warning" id="warning" role="status" hidden>This demo only includes fonts for English, Hindi and Odia. Other characters may be missing or appear as boxes.</p>
-
-  <footer>
-    <p>Universal Text Renderer is designed and developed by Nitesh Kumar Kabi. It uses HarfBuzz for text shaping and draws text from signed distance fields.</p>
-    <p>Fonts: Roboto, Noto Sans Devanagari and Noto Sans Oriya, under the SIL Open Font License. What you type stays in your browser.</p>
-  </footer>
+  <nav class="move" aria-label="Previous and next scene">
+    <a id="previous" href="#">Previous</a>
+    <div aria-live="polite">
+      <p class="name" id="name"></p>
+      <p class="hint" id="hint"></p>
+    </div>
+    <a id="next" href="#">Next</a>
+  </nav>
+  <p class="turn">The scenes are made for a wide screen. Turn your phone sideways to see them larger.</p>
 </main>
 
-<script src="Build/WebGL.loader.js"></script>
+<footer>
+  Made by Nitesh Kumar Kabi. What you type stays in your browser.
+  <a href="THIRD_PARTY_NOTICES.txt">Third-party notices</a>
+</footer>
+
+<script src="Build/5336a4b2c43054286fd70b1faa467eee.loader.js"></script>
 <script>
-  const examples = [
-    { name: "Hindi", text: "हिन्दी में लिखी शक्ति और शिक्षा",
-      note: "In Hindi, the short “i” sign is typed after its consonant but drawn before it. TextMeshPro leaves it in typing order." },
-    { name: "Hindi conjuncts", text: "क्षत्रिय विद्यार्थी",
-      note: "क and ष should join into the single shape क्ष. TextMeshPro draws them side by side." },
-    { name: "Odia", text: "ନମସ୍କାର, ମୁଁ ଓଡ଼ିଆ ଲେଖୁଛି",
-      note: "Odia consonants join below one another, and some vowel signs are drawn before the consonant they follow." },
-    { name: "Mixed", text: "Level 5 पूरा! शक्ति +10 ନମସ୍କାର!",
-      note: "English, Hindi and Odia in one label. UTR picks the font and shaping rules for each part." },
-    { name: "English", text: "Hello, Unity! 1234",
-      note: "English letters don't change shape or order, so both systems get this right." }
-  ];
-  const customNote = "Look for vowel signs on the wrong side, and for consonants that should join but stay apart.";
-  // Latin, Devanagari, Odia, punctuation and the rupee sign: what the bundled fonts cover.
-  const unsupported = /[^\u0000-ɏऀ-ॿ଀-୿ -⁯₹]/;
+  // In build order. UTRExamplesDemoBuilder adds the scenes sorted by file name.
+  const scenes = [
+    ["Text Style", "Weight, size, color, spacing and tags. The last label mixes six scripts."],
+    ["Layout", "Alignment, wrapping, overflow and auto size. The tinted areas are each label's box."],
+    ["Languages", "Pick a language from the list in the scene."],
+    ["Effects", "Outlines, shadows and style presets, in Hindi, Tamil and Odia too."],
+    ["Render Modes", "The same text as an SDF atlas and as a vector mesh."],
+    ["Dynamic UI", "Add chat messages, raise the score, or play the next line."],
+    ["World Space", "Signs in a 3D scene, near, far and at an angle."],
+    ["Playground", "Click the scene and type on your keyboard, or change any setting."],
+    ["UI Controls", "Click a field and type, or open a dropdown."],
+    ["Text Animation", "Try Next line, Pause, Skip and Replay."],
+    ["3D Text", "Text that moves around a pillar, without a Canvas. Click the yellow link to replay it."],
+    ["Sprites", "Icons and emoji inside the text, some of them animated."],
+    ["SDF Effects", "Glow, soft shadow, outline, bevel, inner shadow and a moving texture."],
+    ["Gradients and Pages", "Turn the pages, or point at a word in the last card."]
+  ].map(([name, hint]) => ({ name, hint, hash: "#" + name.toLowerCase().replace(/ /g, "-") }));
 
   const $ = id => document.getElementById(id);
-  const text = $("text"), size = $("size"), canvas = $("unity-canvas");
+  const canvas = $("unity-canvas");
   let unity = null;
+  let byPointer = false;
 
-  const send = (method, value) => { if (unity) unity.SendMessage("Demo", method, value); };
+  const current = () => Math.max(0, scenes.findIndex(scene => scene.hash === location.hash));
 
-  function update(note) {
-    $("note").textContent = text.value.trim() ? note : "";
-    $("warning").hidden = !unsupported.test(text.value);
-    document.querySelectorAll(".examples button").forEach((b, i) =>
-      b.setAttribute("aria-pressed", String(text.value === examples[i].text)));
-    send("SetText", text.value);
-  }
+  const links = scenes.map((scene, i) => {
+    const item = document.createElement("li"), link = document.createElement("a"), number = document.createElement("span");
+    link.href = scene.hash;
+    number.textContent = i + 1;
+    link.append(number, scene.name);
+    item.append(link);
+    $("list").append(item);
+    return link;
+  });
 
-  function updateSize() {
-    $("size-value").textContent = size.value + " px";
-    send("SetFontSize", Number(size.value));
-  }
-
-  for (const example of examples) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = example.name;
-    button.onclick = () => { text.value = example.text; update(example.note); };
-    document.querySelector(".examples").append(button);
+  function show() {
+    const i = current(), scene = scenes[i];
+    links.forEach((link, k) => k === i ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current"));
+    $("previous").href = scenes[(i + scenes.length - 1) % scenes.length].hash;
+    $("next").href = scenes[(i + 1) % scenes.length].hash;
+    $("name").textContent = `${i + 1} of ${scenes.length}: ${scene.name}`;
+    $("hint").textContent = scene.hint;
+    if (unity) unity.SendMessage("Examples", "ShowScene", i + 1);
   }
 
   function fail() {
+    $("cover").hidden = false;
     $("progress").hidden = true;
-    $("cover-text").textContent = "The demo couldn't start in this browser. Try reloading, or open it in a recent version of Chrome, Edge or Firefox on a computer.";
+    $("cover-text").textContent = "The scenes couldn't start in this browser. Try reloading, or use a recent version of Chrome, Edge or Firefox on a computer.";
   }
 
-  text.addEventListener("input", () => update(customNote));
-  size.addEventListener("input", updateSize);
-  size.value = innerWidth < 600 ? 32 : 52;
-  text.value = examples[0].text;
-  update(examples[0].note);
-  updateSize();
+  addEventListener("hashchange", show);
+  addEventListener("click", event => { byPointer = event.detail > 0; }, true);
+  addEventListener("utr-scene-shown", () => {
+    $("cover").hidden = true;
+    // After a mouse click the scene takes the keyboard. Keyboard users stay on the link they pressed.
+    if (byPointer) canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
+  show();
 
   if (typeof createUnityInstance !== "function" || !document.createElement("canvas").getContext("webgl2")) {
     fail();
   } else {
     createUnityInstance(canvas, {
-      dataUrl: "Build/WebGL.data.unityweb",
-      frameworkUrl: "Build/WebGL.framework.js.unityweb",
-      codeUrl: "Build/WebGL.wasm.unityweb",
+      dataUrl: "Build/c9e9aad9d51abb3193d6ae1f2b72bb99.data.unityweb",
+      frameworkUrl: "Build/b601acb63ce90eb668bf255a5f59edfa.framework.js.unityweb",
+      codeUrl: "Build/085d6c8a0d00b20197820b817bb00037.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
-      companyName: "DefaultCompany",
-      productName: "HUTS System",
-      productVersion: "0.1"
+      companyName: "Nitesh Kumar Kabi",
+      productName: "Universal Text Renderer",
+      productVersion: "1.0.0"
     }, value => { $("progress").value = value; }).then(instance => {
       unity = instance;
-      const setRatio = () => send("SetPixelRatio", window.devicePixelRatio || 1);
-      setRatio();
-      addEventListener("resize", setRatio);
-      send("SetFontSize", Number(size.value));
-      send("SetText", text.value);
-      $("cover").hidden = true;
+      show();
     }).catch(error => { console.error(error); fail(); });
   }
 </script>
